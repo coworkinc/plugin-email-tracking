@@ -20,8 +20,8 @@ await build({
 			export { detectUsage } from "./src/lib/plugins/usage.ts";
 			export { pixelFallback } from "./src/lib/plugins/pixel-fallback.ts";
 			export { sendPluginOptions } from "./src/lib/plugins/send-options.ts";
-			export { default as tracking } from "./external/tracking/src/index.ts";
-			export * as service from "./external/tracking/src/service.ts";
+			export { default as tracking } from "./packages/plugin-tracking/src/index.ts";
+			export * as service from "./packages/plugin-tracking/src/service.ts";
 			export { openExternalDatabase } from "./src/db/external.ts";
 			export { getDatabaseConfig } from "./src/db/with-database.ts";
 			export { applyPendingMigrations } from "./src/lib/migrations/service.ts";
