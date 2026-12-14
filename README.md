@@ -1,11 +1,11 @@
-# plugin-tracking
+# plugin-email-tracking
 
 Read receipts: a [Mailflare](https://github.com/coworkinc/mailflare) plugin.
 
 List it in Mailflare's `mailflare.config.json`; the build downloads it:
 
 ```json
-{ "plugins": { "tracking": "1.0.0" } }
+{ "plugins": { "email-tracking": "1.0.1" } }
 ```
 
-To work on it, clone this repository into `packages/plugin-tracking` of a Mailflare checkout (a folder with `.git` is never replaced). Tests run from Mailflare's folder with `npm test`.
+To work on it, clone this repository into `packages/plugin-email-tracking` of a Mailflare checkout (a folder with `.git` is never replaced). Tests run from Mailflare's folder with `npm test`.

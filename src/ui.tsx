@@ -7,7 +7,7 @@ import { TrackOpensToggle } from "./components/track-toggle";
 import { TrackingHostSection } from "./components/tracking-host";
 
 export default definePluginUi({
-	id: "tracking",
+	id: "email-tracking",
 	slots: {
 		"compose.toolbar": TrackOpensToggle,
 		"message.reader.panel": ({ messageId, direction }) => (direction === "outbound" ? <MessageOpenStatus messageId={messageId} /> : null),

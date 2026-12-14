@@ -8,7 +8,7 @@ import { build } from "esbuild";
 /* The tracking plugin against a real database, through the same host core uses. */
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-const outDir = mkdtempSync(join(root, "tests", ".tmp-plugin-tracking-"));
+const outDir = mkdtempSync(join(root, "tests", ".tmp-plugin-email-tracking-"));
 after(() => rmSync(outDir, { recursive: true, force: true }));
 
 await build({
@@ -20,8 +20,8 @@ await build({
 			export { detectUsage } from "./src/lib/plugins/usage.ts";
 			export { pixelFallback } from "./src/lib/plugins/pixel-fallback.ts";
 			export { sendPluginOptions } from "./src/lib/plugins/send-options.ts";
-			export { default as tracking } from "./packages/plugin-tracking/src/index.ts";
-			export * as service from "./packages/plugin-tracking/src/service.ts";
+			export { default as tracking } from "./packages/plugin-email-tracking/src/index.ts";
+			export * as service from "./packages/plugin-email-tracking/src/service.ts";
 			export { openExternalDatabase } from "./src/db/external.ts";
 			export { getDatabaseConfig } from "./src/db/with-database.ts";
 			export { applyPendingMigrations } from "./src/lib/migrations/service.ts";
@@ -30,7 +30,7 @@ await build({
 			export * as schema from "./src/db/schema/index.ts";
 		`,
 		resolveDir: root,
-		sourcefile: "plugin-tracking-entry.ts",
+		sourcefile: "plugin-email-tracking-entry.ts",
 	},
 	outfile: join(outDir, "entry.mjs"),
 	bundle: true,
@@ -63,7 +63,7 @@ for (const dialect of ["sqlite", "postgres"]) {
 		await message("out", "outbound");
 		await message("in", "inbound");
 		const ctx = core.pluginContext(env, core.tracking);
-		const used = async () => (await core.detectUsage(env, [{ id: "tracking" }])).get("tracking");
+		const used = async () => (await core.detectUsage(env, [{ id: "email-tracking" }])).get("email-tracking");
 
 		assert.equal((await used()).used, false);
 		await db.insert(userComposePreferences).values({ userId: "owner", trackOpensDefault: true });
@@ -79,7 +79,7 @@ for (const dialect of ["sqlite", "postgres"]) {
 		await core.service.setDomainTrackingHost(ctx, "domain", "mail.example.com");
 		await core.service.setDomainTrackingHost(ctx, "domain", "pixel.example.com");
 		assert.equal(await core.service.getDomainTrackingHost(ctx, "domain"), "pixel.example.com");
-		assert.match(await core.host.transformOutgoingHtml(env, { ...outgoing, options: { tracking: { trackOpens: true } } }), /https:\/\/pixel\.example\.com\/api\/i\//);
+		assert.match(await core.host.transformOutgoingHtml(env, { ...outgoing, options: { "email-tracking": { trackOpens: true } } }), /https:\/\/pixel\.example\.com\/api\/i\//);
 		await core.service.setDomainTrackingHost(ctx, "domain", null);
 		assert.equal(await core.service.getDomainTrackingHost(ctx, "domain"), null);
 
@@ -94,13 +94,13 @@ for (const dialect of ["sqlite", "postgres"]) {
 		assert.deepEqual(summary.opens.map((open) => open.automated), [false, true]);
 		assert.ok(Math.abs(Date.parse(summary.lastOpenedAt) - later.getTime() - 60_000) < 1500);
 
-		const pixel = await core.dispatchPluginRoute(env, new Request(`https://app.example.net/api/i/${token}.gif`, { headers: { "user-agent": "Thunderbird" } }), "tracking", ["pixel", `${token}.gif`], core.pixelFallback);
+		const pixel = await core.dispatchPluginRoute(env, new Request(`https://app.example.net/api/i/${token}.gif`, { headers: { "user-agent": "Thunderbird" } }), "email-tracking", ["pixel", `${token}.gif`], core.pixelFallback);
 		assert.equal(pixel.headers.get("content-type"), "image/gif");
-		const unknown = await core.dispatchPluginRoute(env, new Request("https://app.example.net/api/i/probe.gif"), "tracking", ["pixel", "probe.gif"], core.pixelFallback);
+		const unknown = await core.dispatchPluginRoute(env, new Request("https://app.example.net/api/i/probe.gif"), "email-tracking", ["pixel", "probe.gif"], core.pixelFallback);
 		assert.equal(unknown.status, 200);
 
 		const decorated = await core.host.decorateMessageList(env, { userId: "owner", messages: [{ id: "out", direction: "outbound" }, { id: "in", direction: "inbound" }] });
-		assert.ok(decorated.get("out").tracking.openCount >= 1);
+		assert.ok(decorated.get("out")["email-tracking"].openCount >= 1);
 		assert.equal(decorated.has("in"), false);
 
 		const opens = core.tracking.routes.find((route) => route.path === "messages/:messageId/opens");
@@ -120,7 +120,7 @@ for (const dialect of ["sqlite", "postgres"]) {
 
 test("the explicit plugin option wins over the older flag", async () => {
 	const core = await import(`${pathToFileURL(join(outDir, "entry.mjs")).href}?options`);
-	assert.deepEqual(core.sendPluginOptions({ trackOpens: false, pluginOptions: { tracking: { trackOpens: true } } }), { tracking: { trackOpens: true } });
+	assert.deepEqual(core.sendPluginOptions({ trackOpens: false, pluginOptions: { "email-tracking": { trackOpens: true } } }), { "email-tracking": { trackOpens: true } });
 	assert.deepEqual(core.sendPluginOptions({ pluginOptions: { other: { a: 1 } } }), { other: { a: 1 } });
 	assert.deepEqual(core.sendPluginOptions({}), {});
 });

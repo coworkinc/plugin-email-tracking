@@ -2,7 +2,7 @@ import { apiFetch } from "@mailflare/plugin-sdk/ui";
 import type { MessageOpenEvent, MessageTrackingSummary } from "../types";
 
 export async function fetchMessageTracking(messageId: string): Promise<MessageTrackingSummary | null> {
-	const response = await apiFetch(`/api/plugins/tracking/messages/${messageId}/opens`, { cache: "no-store" });
+	const response = await apiFetch(`/api/plugins/email-tracking/messages/${messageId}/opens`, { cache: "no-store" });
 	if (!response.ok) return null;
 	const json = (await response.json()) as { tracking?: MessageTrackingSummary | null };
 	return json.tracking ?? null;
