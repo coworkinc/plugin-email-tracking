@@ -22,6 +22,7 @@
 			"env",
 			"messages:read",
 			"domains:read",
+			"domains:hosts",
 			"email:transformHtml"
 		],
 		"repository": "coworkinc/plugin-email-tracking"

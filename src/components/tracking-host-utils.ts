@@ -1,6 +1,6 @@
 import { apiFetch } from "@mailflare/plugin-sdk/ui";
 
-export type TrackingHostResponse = { hostname: string | null; available: boolean };
+export type TrackingHostResponse = { hostname: string | null; available: boolean; canAttach?: boolean };
 
 export async function requestTrackingHost(domainId: string, change?: { hostname: string | null }): Promise<TrackingHostResponse> {
 	const response = await apiFetch(`/api/plugins/email-tracking/domains/${domainId}`, {
@@ -12,6 +12,13 @@ export async function requestTrackingHost(domainId: string, change?: { hostname:
 	const data = (await response.json()) as TrackingHostResponse & { error?: string };
 	if (!response.ok) throw new Error(data.error ?? `HTTP ${response.status}`);
 	return data;
+}
+
+export async function attachTrackingHost(domainId: string): Promise<void> {
+	const response = await apiFetch(`/api/plugins/email-tracking/domains/${domainId}`, { method: "POST" });
+	if (response.ok) return;
+	const data = (await response.json().catch(() => ({}))) as { error?: string };
+	throw new Error(data.error ?? `HTTP ${response.status}`);
 }
 
 /**
