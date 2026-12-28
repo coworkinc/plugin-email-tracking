@@ -8,4 +8,4 @@ List it in Mailflare's `mailflare.config.json`; the build downloads it:
 { "plugins": { "email-tracking": "1.0.1" } }
 ```
 
-To work on it, clone this repository into `packages/plugin-email-tracking` of a Mailflare checkout (a folder with `.git` is never replaced). Tests run from Mailflare's folder with `npm test`.
+To work on it, clone this repository into `extensions/plugin-email-tracking` of a Mailflare checkout (a folder with `.git` is never replaced). Tests run from Mailflare's folder with `npm test`.
